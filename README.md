@@ -1,5 +1,9 @@
 # Drone Routing Engine (C++) 🚁
 
+![Build Status](https://github.com/Aaditya0815/drone-routing-engine/actions/workflows/build.yml/badge.svg)
+![Language](https://img.shields.io/badge/language-C%2B%2B17-00599C?logo=c%2B%2B)
+![Hackathon](https://img.shields.io/badge/Goldman%20Sachs-Hackathon%202026-003087)
+
 This repository contains a high-performance C++ drone routing and scheduling engine, originally developed for the **Goldman Sachs India Engineering Hackathon 2026**. 
 
 The engine is designed to route a delivery drone through a 3D coordinate space while strictly avoiding overlapping **No-Fly Zones (NFZs)** (both cylindrical and rectangular geometries) and dynamically managing mid-route battery charging.
