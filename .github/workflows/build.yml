@@ -7,7 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install jsoncpp
+        run: sudo apt-get update && sudo apt-get install -y libjsoncpp-dev
       - name: Compile with g++
-        run: g++ drone_routing_engine.cpp -o drone_engine -std=c++17 -O2 -Wall
-      - name: Build Success
-        run: echo "✅ Drone Routing Engine compiled successfully."
+        run: g++ drone_routing_engine.cpp -o drone_engine -std=c++17 -O2 -Wall -I/usr/include/jsoncpp -ljsoncpp
+      - name: Verify binary
+        run: test -x ./drone_engine && echo "Drone Routing Engine compiled cleanly."

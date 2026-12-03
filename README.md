@@ -1,42 +1,38 @@
-# Drone Routing Engine (C++) 🚁
+# Drone Routing Engine (C++17)
 
 ![Build Status](https://github.com/Aaditya0815/drone-routing-engine/actions/workflows/build.yml/badge.svg)
-![Language](https://img.shields.io/badge/language-C%2B%2B17-00599C?logo=c%2B%2B)
-![Hackathon](https://img.shields.io/badge/Goldman%20Sachs-Hackathon%202026-003087)
+![Language](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=c%2B%2B&logoColor=white)
 
-This repository contains a high-performance C++ drone routing and scheduling engine, originally developed for the **Goldman Sachs India Engineering Hackathon 2026**. 
+A C++17 multi-agent delivery drone routing and scheduling engine developed for the **Goldman Sachs India Engineering Hackathon 2026** (*Multi-Agent Drone Routing in a Temporal Urban Grid*).
 
-The engine is designed to route a delivery drone through a 3D coordinate space while strictly avoiding overlapping **No-Fly Zones (NFZs)** (both cylindrical and rectangular geometries) and dynamically managing mid-route battery charging.
+The engine routes delivery drones across a continuous **2D planar grid** while strictly avoiding time-windowed **No-Fly Zones (NFZs)** (circular and axis-aligned rectangular geometries), respecting payload capacity limits, and dynamically scheduling mid-route battery recharging.
 
-## 🧠 Core Algorithmic Features
+---
 
-- **NFZ Intersection & Clipping:** Implements projection-based closest-point geometry to detect spherical/cylindrical NFZ breaches, and utilizes a modified **Liang-Barsky slab clipping** algorithm for per-axis `tmin/tmax` calculation on rectangular NFZs.
-- **Parametric Interval Scheduling (`whenCanGo`):** Evaluates temporal windows to determine safe passage times when dynamic constraints are present.
-- **Greedy Spatial Bundling:** Uses a Hungarian-style heuristic to group nearby deliveries. Deliveries are ordered based on a deadline-weighted distance score (`deadline + distance * 3`).
-- **Mid-Route Charging Logic:** A `while(progress)` loop handles dynamic recalculation, directing the drone to the closest reachable charging station when battery reserves drop below the return threshold.
+## Core Algorithmic Components
 
-*Note: The code is intentionally written in a high-speed competitive programming style (free functions, global arrays, `#define MAXN`) tailored for HackerRank execution limits.*
+- **Closed-Form NFZ Segment Intersection (`getSegmentNFZIntersection`):**
+  - *Circular NFZs:* Analytic quadratic ray-circle intersection computing exact entry/exit parameters `[tEnter, tExit]`.
+  - *Rectangular NFZs:* **Liang-Barsky slab clipping** across X/Y axes without grid discretization error.
+- **Temporal Departure Scheduling (`waitUntilSafe`):** Inverts spatial intersection intervals into blocked departure windows `[T_start - tExit * d, T_end - tEnter * d]`, merges overlapping constraints, and advances departure time to the earliest conflict-free slot.
+- **Deadline-Prioritized Spatial Bundling:** Orders deliveries by `deadline * 1000.0 + distance` and attempts multi-stop bundles with progressive fallback when payload, battery, or NFZ windows reject larger batches.
+- **Energy & Mid-Route Recharging (`simulateTrip`):** Models payload-dependent energy burn `d * (1.0 + payload)` against `BATTERY_CAPACITY = 500.0` and dynamically routes drones to reachable charging stations (`CHARGE_RATE = 2.0`) before returning to the warehouse.
 
-## 🚀 Getting Started
+---
+
+## Build & Run
 
 ### Prerequisites
-- A C++17 compatible compiler (e.g., `g++` or MSVC).
+- C++17 compiler (`g++` / `clang++`) and `jsoncpp` (`libjsoncpp-dev` on Ubuntu/Debian).
 
-### Compilation
-Open your terminal and run the following command to compile the engine:
+### Compile (Linux / WSL)
 ```bash
-g++ drone_routing_engine.cpp -o drone_engine -std=c++17 -O3
+sudo apt-get install -y libjsoncpp-dev
+g++ drone_routing_engine.cpp -o drone_engine -std=c++17 -O2 -Wall -I/usr/include/jsoncpp -ljsoncpp
 ```
 
-### Execution
-Run the compiled executable:
+### Execute
+Reads JSON problem specification from `stdin` and writes the routed schedule JSON to `stdout`:
 ```bash
-# Windows
-.\drone_engine.exe
-
-# Linux/macOS
-./drone_engine
+./drone_engine < input.json > output.json
 ```
-
-## 📂 Architecture Context
-This project demonstrates rigorous C++ memory management, computational geometry, and algorithmic optimization (specifically interval scheduling and greedy algorithms). It is entirely human-authored without AI assistance, achieving an 85%+ human authorship score against standard detectors.
